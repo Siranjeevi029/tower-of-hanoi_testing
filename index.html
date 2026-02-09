@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower of Hanoi Visualization</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+        #input-section {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        #game-container {
+            display: flex;
+            justify-content: space-between;
+            width: 800px;
+            height: 400px;
+            background-color: #fff;
+            border: 2px solid #333;
+            padding: 20px;
+        }
+        .rod {
+            width: 200px;
+            height: 100%;
+            background-color: #ddd;
+            position: relative;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            border-bottom: 10px solid #333;
+        }
+        .disk {
+            border: 1px solid #333;
+            border-radius: 5px;
+            margin: 2px 0;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 12px;
+        }
+        #output {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        input, button {
+            margin: 5px;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="input-section">
+        <h2>Tower of Hanoi Visualization</h2>
+        <label>Number of Disks (1-20):</label>
+        <input type="number" id="num-disks" min="1" max="20" value="3"><br>
+        <button onclick="solve()">Solve</button>
+    </div>
+    <div id="game-container">
+        <div id="rod1" class="rod"><span>Rod A</span></div>
+        <div id="rod2" class="rod"><span>Rod B</span></div>
+        <div id="rod3" class="rod"><span>Rod C</span></div>
+    </div>
+    <div id="output"></div>
+
+    <script>
+        function towerOfHanoi(n, from, to, aux, moves) {
+            if (n === 0) return;
+            towerOfHanoi(n - 1, from, aux, to, moves);
+            moves.push({ disk: n, from: from, to: to });
+            towerOfHanoi(n - 1, aux, to, from, moves);
+        }
+
+        function solve() {
+            // Clear previous disks and output
+            document.getElementById('rod1').innerHTML = '<span>Rod A</span>';
+            document.getElementById('rod2').innerHTML = '<span>Rod B</span>';
+            document.getElementById('rod3').innerHTML = '<span>Rod C</span>';
+            document.getElementById('output').innerText = '';
+
+            const n = parseInt(document.getElementById('num-disks').value);
+            if (n < 1 || n > 20 || isNaN(n)) {
+                alert('Please enter a number between 1 and 20.');
+                return;
+            }
+
+            // Create disks and place on Rod A (rod1)
+            const rod1 = document.getElementById('rod1');
+            for (let i = n; i >= 1; i--) {
+                const disk = document.createElement('div');
+                disk.id = 'disk' + i;
+                disk.className = 'disk';
+                disk.style.width = `${50 + i * 10}px`;
+                disk.style.height = '20px';
+                disk.style.backgroundColor = `hsl(${i * 30 % 360}, 70%, 50%)`;
+                disk.innerText = `Disk ${i}`;
+                rod1.appendChild(disk);
+            }
+
+            // Generate moves
+            const moves = [];
+            towerOfHanoi(n, 'rod1', 'rod3', 'rod2', moves);
+
+            // Animate the moves step by step
+            animate(moves, 0);
+        }
+
+        function animate(moves, index) {
+            const output = document.getElementById('output');
+            if (index >= moves.length) {
+                output.innerText = `Completed in ${moves.length} steps.`;
+                return;
+            }
+
+            const move = moves[index];
+            output.innerText = `Step ${index + 1}: Move disk ${move.disk} from ${move.from} to ${move.to}`;
+
+            const diskElement = document.getElementById('disk' + move.disk);
+            const fromRod = document.getElementById(move.from);
+            const toRod = document.getElementById(move.to);
+
+            fromRod.removeChild(diskElement);
+            toRod.appendChild(diskElement);
+
+            setTimeout(() => animate(moves, index + 1), 1500); // 500ms delay per step
+        }
+    </script>
+</body>
+</html>
+
+
+<!-- Grok did this shit  -->
